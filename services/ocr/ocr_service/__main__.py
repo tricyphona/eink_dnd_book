@@ -6,9 +6,7 @@ import argparse
 import os
 from pathlib import Path
 
-DEFAULT_MODEL_PATH = (
-    Path(__file__).resolve().parents[3] / "artifacts" / "ocr" / "detect_numbers_prediction.keras"
-)
+DEFAULT_MODEL_PATH = Path(__file__).resolve().parents[3] / "artifacts" / "ocr" / "model"
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -24,9 +24,7 @@ from ocr_service.recognizer import recognize_with_model
 from ocr_service.vocabulary import IMAGE_SUFFIXES, parse_label
 from PIL import Image
 
-DEFAULT_MODEL_PATH = (
-    Path(__file__).resolve().parents[3] / "artifacts" / "ocr" / "detect_numbers_prediction.keras"
-)
+DEFAULT_MODEL_PATH = Path(__file__).resolve().parents[3] / "artifacts" / "ocr" / "model"
 
 # char_to_num.json from the original project (an older training run without '+').
 JSON_ORDER_VOCABULARY = ["-", "6", "7", "2", "1", "9", "0", "3", "5", "8", "4"]

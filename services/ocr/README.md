@@ -33,7 +33,11 @@ The service loads two formats via `--model-path` (env `OCR_MODEL_PATH`):
   original digits vocabulary (`+`, `-`, `0`-`9`, blank index 13); a
   `<name>.vocab.json` sidecar overrides it.
 
-Default location: `artifacts/ocr/detect_numbers_prediction.keras` (gitignored).
+Default location: `artifacts/ocr/model/` (gitignored) — a bundle directory
+(`model.json` + `weights.npz`). To promote a new training run, copy its
+`model.json` and `weights.npz` over this directory. The legacy
+`artifacts/ocr/detect_numbers_prediction.keras` remains available via
+`--model-path` for comparison.
 
 ## Install and run
 
@@ -143,8 +147,13 @@ Samples are expected as `img_<label>_<index>.<ext>`. By default the vocabulary a
 blank index come from the loaded model (bundle metadata or legacy defaults);
 `--sweep` tries the legacy vocabulary/blank-index variants instead.
 
-Known baseline: the original `detect_numbers_prediction.keras` scores ~58% on
-`single_number_test_data` and ~76% on `all_single_numbers` through this service.
-Whether that matches real daily-use accuracy on the Pi is an open question — if
-the Pi does better, the gap is a porting difference worth chasing; if it does the
-same, the model itself is the ceiling and retraining is the way forward.
+Known baselines (exact-match per image, through this service):
+
+- Legacy `detect_numbers_prediction.keras` (trained with the original buggy
+  `training.py`): 58.0% on `single_number_test_data`, 76.3% on `all_single_numbers`.
+- Retrained with the fixed trainer (`artifacts/ocr/runs/full-01`, 100 epochs):
+  100% on `single_number_test_data` and `single_number_eval_data`, 99.7% on
+  `single_number_train_data` and `all_single_numbers`, 91-95% on the multi-char
+  datasets (`evaluate_data`, `training_data`) it was never trained on. The only
+  residual single-char error is a rare CTC double-strike (`1` read as `11`,
+  ~0.3%).
