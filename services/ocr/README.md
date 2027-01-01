@@ -35,9 +35,28 @@ The service loads two formats via `--model-path` (env `OCR_MODEL_PATH`):
 
 Default location: `artifacts/ocr/model/` (gitignored) — a bundle directory
 (`model.json` + `weights.npz`). To promote a new training run, copy its
-`model.json` and `weights.npz` over this directory. The legacy
+`model.json` and `weights.npz` over this directory (local default) and over the
+shared-drive copy (see "Data locations" below). The legacy
 `artifacts/ocr/detect_numbers_prediction.keras` remains available via
 `--model-path` for comparison.
+
+## Data locations (shared drive)
+
+Git-ignored data lives on a drive shared between Windows and Ubuntu (same
+machine), so both OSes work with the same files:
+
+- Training data: `<drive>/eink_dnd_book/ocr_data/` — the `single_number_*`
+  dataset directories. Windows: `V:/eink_dnd_book/ocr_data`. Ubuntu: the same
+  path under the drive's mount point, e.g.
+  `/media/<user>/<label>/eink_dnd_book/ocr_data`.
+- Shared model bundle: `<drive>/eink_dnd_book/ocr_model/` (`model.json` +
+  `weights.npz`), promoted from training runs.
+
+No path is hardcoded: everything comes from CLI flags or env vars
+(`OCR_MODEL_PATH`, `OCR_SAMPLES_DIR`, `OCR_COLLECT_DIR`), so each OS just passes
+its own mount point. To use the shared model instead of the local default:
+`--model-path V:/eink_dnd_book/ocr_model` on Windows, or
+`OCR_MODEL_PATH=/media/<user>/<label>/eink_dnd_book/ocr_model` on Ubuntu.
 
 ## Install and run
 
@@ -95,9 +114,9 @@ computed and never blocks the input loop.
 
 ```bash
 .venv/Scripts/python scripts/train.py \
-  --data C:/projects/eink_character_sheet/ocr/single_number_train_data \
-  --val-data C:/projects/eink_character_sheet/ocr/single_number_eval_data \
-  --test-data C:/projects/eink_character_sheet/ocr/single_number_test_data \
+  --data V:/eink_dnd_book/ocr_data/single_number_train_data \
+  --val-data V:/eink_dnd_book/ocr_data/single_number_eval_data \
+  --test-data V:/eink_dnd_book/ocr_data/single_number_test_data \
   --out-dir ../../artifacts/ocr/runs/myrun --epochs 50
 ```
 
@@ -130,7 +149,7 @@ After training, point the service at the bundle:
 ```bash
 cd services/ocr
 .venv/Scripts/python -m pytest tests            # unit + API + training smoke tests
-OCR_SAMPLES_DIR=C:/projects/eink_character_sheet/ocr/single_number_test_data \
+OCR_SAMPLES_DIR=V:/eink_dnd_book/ocr_data/single_number_test_data \
   .venv/Scripts/python -m pytest tests          # including the real-model test
 ```
 
@@ -138,7 +157,7 @@ OCR_SAMPLES_DIR=C:/projects/eink_character_sheet/ocr/single_number_test_data \
 
 ```bash
 .venv/Scripts/python scripts/validate.py \
-  --samples-dir C:/projects/eink_character_sheet/ocr/single_number_test_data
+  --samples-dir V:/eink_dnd_book/ocr_data/single_number_test_data
 .venv/Scripts/python scripts/validate.py --samples-dir ... --model-path <bundle-or-keras>
 .venv/Scripts/python scripts/validate.py --samples-dir ... --sweep
 ```
